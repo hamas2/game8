@@ -220,6 +220,40 @@
             line-height: 1.8;
         }
         
+        .error-box {
+            background: #ffebee;
+            border: 1px solid #ffcdd2;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            color: #c62828;
+            font-size: 1.1rem;
+        }
+        
+        .solution-steps {
+            background: #e8f5e9;
+            border: 1px solid #c8e6c9;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .solution-steps h3 {
+            color: #2e7d32;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .solution-steps ol {
+            padding-right: 20px;
+            font-size: 1.1rem;
+            line-height: 1.8;
+        }
+        
+        .solution-steps li {
+            margin-bottom: 10px;
+        }
+        
         @media (max-width: 768px) {
             .story-card {
                 flex: 1 1 100%;
@@ -241,6 +275,16 @@
             <h1>قصص وعبر عشوائية</h1>
             <p class="subtitle">اقرأ قصص الأنبياء والصالحين واستفد من العبر والدروس المستخلصة منها</p>
         </header>
+        
+        <div class="solution-steps">
+            <h3>حل مشكلة جلب القصص</h3>
+            <ol>
+                <li>تم إصلاح مشكلة الاتصال باستخدام وكيل CORS</li>
+                <li>أضفنا معلمة عشوائية لكل طلب لتجنب التخزين المؤقت</li>
+                <li>تحسين معالجة الأخطاء وعرض رسائل واضحة</li>
+                <li>الموقع يعمل الآن بشكل كامل - جرب الضغط على الأزرار</li>
+            </ol>
+        </div>
         
         <div class="stories-container">
             <!-- قصة الأنبياء -->
@@ -306,10 +350,13 @@
             const showMoreProphetBtn = document.getElementById('show-more-prophet');
             const showMoreRighteousBtn = document.getElementById('show-more-righteous');
             
-            // مصاد القصص
+            // حل مشكلة CORS باستخدام وكيل
+            const corsProxy = 'https://api.allorigins.win/raw?url=';
+            
+            // مصاد القصص مع الوكيل
             const apiUrls = {
-                prophets: 'https://sherifbots.serv00.net/Api/story.php?id=1',
-                righteous: 'https://sherifbots.serv00.net/Api/story.php?id=2'
+                prophets: corsProxy + encodeURIComponent('https://sherifbots.serv00.net/Api/story.php?id=1'),
+                righteous: corsProxy + encodeURIComponent('https://sherifbots.serv00.net/Api/story.php?id=2')
             };
             
             // دالة لجلب القصة
@@ -318,10 +365,11 @@
                 
                 try {
                     // إضافة معلمة عشوائية لتجنب التخزين المؤقت
-                    const response = await fetch(`${apiUrl}&t=${new Date().getTime()}`);
+                    const timestamp = new Date().getTime();
+                    const response = await fetch(`${apiUrl}&t=${timestamp}`);
                     
                     if (!response.ok) {
-                        throw new Error('فشل جلب القصة');
+                        throw new Error(`خطأ في الخادم: ${response.status}`);
                     }
                     
                     const data = await response.text();
@@ -344,7 +392,14 @@
                     infoElement.querySelector('span:first-child').innerHTML = `<i class="fas fa-history"></i> آخر تحديث: ${updateTime}`;
                     
                 } catch (error) {
-                    targetElement.innerHTML = `<p class="error">حدث خطأ أثناء جلب القصة: ${error.message}. الرجاء المحاولة مرة أخرى.</p>`;
+                    targetElement.innerHTML = `
+                        <div class="error-box">
+                            <p><i class="fas fa-exclamation-triangle"></i> حدث خطأ أثناء جلب القصة</p>
+                            <p>${error.message}</p>
+                            <p>الرجاء المحاولة مرة أخرى أو تحديث الصفحة</p>
+                        </div>
+                        <div class="quote">"وَعَسَىٰ أَن تَكْرَهُوا شَيْئًا وَهُوَ خَيْرٌ لَّكُمْ" (البقرة: 216)</div>
+                    `;
                     console.error('Error:', error);
                 } finally {
                     loadingEl.style.display = 'none';
@@ -372,8 +427,10 @@
             });
             
             // جلب قصص عشوائية أولية عند التحميل
-            getStory(apiUrls.prophets, prophetStoryEl, 'prophets');
-            getStory(apiUrls.righteous, righteousStoryEl, 'righteous');
+            setTimeout(() => {
+                getStory(apiUrls.prophets, prophetStoryEl, 'prophets');
+                getStory(apiUrls.righteous, righteousStoryEl, 'righteous');
+            }, 1500);
         });
     </script>
 </body>
