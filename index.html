@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>قصص وعبر عشوائية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Amiri', 'Scheherazade New', serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            color: #333;
+            line-height: 1.8;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(to right, #2c3e50, #4a6491);
+            color: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0,0 L100,0 L100,100 Z" fill="rgba(255,255,255,0.1)"/></svg>');
+            background-size: cover;
+        }
+        
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            position: relative;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .subtitle {
+            font-size: 1.4rem;
+            opacity: 0.9;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .stories-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            justify-content: center;
+        }
+        
+        .story-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            flex: 1 1 400px;
+            max-width: 480px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .story-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .card-header {
+            background: linear-gradient(to right, #3498db, #2c3e50);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .card-header h2 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+        
+        .card-content {
+            padding: 30px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .story-text {
+            margin-bottom: 25px;
+            font-size: 1.25rem;
+            line-height: 1.9;
+            color: #444;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .story-text.collapsed {
+            max-height: 250px;
+        }
+        
+        .story-text.collapsed::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 60px;
+            background: linear-gradient(to bottom, rgba(255, 255, 255, 0), white);
+        }
+        
+        .btn {
+            display: inline-block;
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            font-size: 1.1rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(52, 152, 219, 0.3);
+            text-align: center;
+            margin-top: auto;
+        }
+        
+        .btn:hover {
+            background: linear-gradient(to right, #2980b9, #2573a7);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(52, 152, 219, 0.4);
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+        }
+        
+        .btn-show-more {
+            background: linear-gradient(to right, #27ae60, #219653);
+            padding: 10px 20px;
+            font-size: 1rem;
+            margin-top: 15px;
+            display: inline-block;
+            width: fit-content;
+        }
+        
+        .btn-show-more:hover {
+            background: linear-gradient(to right, #219653, #1e8449);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            font-size: 1.2rem;
+            color: #3498db;
+        }
+        
+        .loading i {
+            animation: spin 1.5s linear infinite;
+            margin-left: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .footer {
+            text-align: center;
+            padding: 30px;
+            margin-top: 40px;
+            color: #7f8c8d;
+            font-size: 1.1rem;
+            border-top: 1px solid #eaeaea;
+        }
+        
+        .story-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            font-size: 0.9rem;
+            color: #7f8c8d;
+            padding-top: 15px;
+            border-top: 1px dashed #eee;
+        }
+        
+        .quote {
+            font-style: italic;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-right: 4px solid #3498db;
+            border-radius: 0 8px 8px 0;
+            margin: 20px 0;
+            font-size: 1.2rem;
+            line-height: 1.8;
+        }
+        
+        @media (max-width: 768px) {
+            .story-card {
+                flex: 1 1 100%;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .subtitle {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>قصص وعبر عشوائية</h1>
+            <p class="subtitle">اقرأ قصص الأنبياء والصالحين واستفد من العبر والدروس المستخلصة منها</p>
+        </header>
+        
+        <div class="stories-container">
+            <!-- قصة الأنبياء -->
+            <div class="story-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-book-quran"></i> قصص الأنبياء</h2>
+                </div>
+                <div class="card-content">
+                    <div class="story-text collapsed" id="prophet-story">
+                        <p>ستظهر هنا قصة عشوائية من قصص الأنبياء عند الضغط على الزر بالأسفل. اختر قصة جديدة في كل مرة لتتعرف على حكمة الأنبياء وصبرهم في دعوتهم.</p>
+                        <div class="quote">"وَكُلًّا نَقُصُّ عَلَيْكَ مِنْ أَنْبَاءِ الرُّسُلِ مَا نُثَبِّتُ بِهِ فُؤَادَكَ" (هود: 120)</div>
+                    </div>
+                    <button class="btn" id="get-prophet-story">
+                        <i class="fas fa-sync-alt"></i> احصل على قصة جديدة
+                    </button>
+                    <button class="btn-show-more" id="show-more-prophet">عرض المزيد</button>
+                    <div class="story-info">
+                        <span><i class="fas fa-history"></i> آخر تحديث: --</span>
+                        <span><i class="fas fa-book"></i> المصدر: قصص الأنبياء</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- قصص الصالحين وعبر -->
+            <div class="story-card">
+                <div class="card-header">
+                    <h2><i class="fas fa-mosque"></i> قصص الصالحين وعبر</h2>
+                </div>
+                <div class="card-content">
+                    <div class="story-text collapsed" id="righteous-story">
+                        <p>ستظهر هنا قصة عشوائية من قصص الصالحين عند الضغط على الزر بالأسفل. اقرأ عن حياة الصالحين وتعلم من أخلاقهم وأعمالهم الصالحة.</p>
+                        <div class="quote">"فَاقْصُصِ الْقَصَصَ لَعَلَّهُمْ يَتَفَكَّرُونَ" (الأعراف: 176)</div>
+                    </div>
+                    <button class="btn" id="get-righteous-story">
+                        <i class="fas fa-sync-alt"></i> احصل على قصة جديدة
+                    </button>
+                    <button class="btn-show-more" id="show-more-righteous">عرض المزيد</button>
+                    <div class="story-info">
+                        <span><i class="fas fa-history"></i> آخر تحديث: --</span>
+                        <span><i class="fas fa-book"></i> المصدر: قصص الصالحين</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="loading" id="loading">
+            <i class="fas fa-spinner"></i> جاري تحميل القصة، الرجاء الانتظار...
+        </div>
+        
+        <div class="footer">
+            <p>موقع قصص وعبر عشوائية &copy; 2023 | استمتع بقراءة القصص المفيدة واستخلاص العبر</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // عناصر DOM
+            const prophetStoryEl = document.getElementById('prophet-story');
+            const righteousStoryEl = document.getElementById('righteous-story');
+            const getProphetBtn = document.getElementById('get-prophet-story');
+            const getRighteousBtn = document.getElementById('get-righteous-story');
+            const loadingEl = document.getElementById('loading');
+            const showMoreProphetBtn = document.getElementById('show-more-prophet');
+            const showMoreRighteousBtn = document.getElementById('show-more-righteous');
+            
+            // مصاد القصص
+            const apiUrls = {
+                prophets: 'https://sherifbots.serv00.net/Api/story.php?id=1',
+                righteous: 'https://sherifbots.serv00.net/Api/story.php?id=2'
+            };
+            
+            // دالة لجلب القصة
+            async function getStory(apiUrl, targetElement, type) {
+                loadingEl.style.display = 'block';
+                
+                try {
+                    // إضافة معلمة عشوائية لتجنب التخزين المؤقت
+                    const response = await fetch(`${apiUrl}&t=${new Date().getTime()}`);
+                    
+                    if (!response.ok) {
+                        throw new Error('فشل جلب القصة');
+                    }
+                    
+                    const data = await response.text();
+                    
+                    // تحديث العنصر بالبيانات الجديدة
+                    targetElement.innerHTML = `<p>${data}</p>`;
+                    targetElement.classList.add('collapsed');
+                    
+                    // إخفاء زر عرض المزيد إذا لم تكن القصة طويلة
+                    if (type === 'prophets') {
+                        showMoreProphetBtn.style.display = data.length > 800 ? 'inline-block' : 'none';
+                    } else {
+                        showMoreRighteousBtn.style.display = data.length > 800 ? 'inline-block' : 'none';
+                    }
+                    
+                    // تحديث وقت التحديث
+                    const now = new Date();
+                    const updateTime = `${now.getHours()}:${now.getMinutes().toString().padStart(2, '0')}`;
+                    const infoElement = targetElement.nextElementSibling.nextElementSibling.nextElementSibling;
+                    infoElement.querySelector('span:first-child').innerHTML = `<i class="fas fa-history"></i> آخر تحديث: ${updateTime}`;
+                    
+                } catch (error) {
+                    targetElement.innerHTML = `<p class="error">حدث خطأ أثناء جلب القصة: ${error.message}. الرجاء المحاولة مرة أخرى.</p>`;
+                    console.error('Error:', error);
+                } finally {
+                    loadingEl.style.display = 'none';
+                }
+            }
+            
+            // معالجات الأحداث للأزرار
+            getProphetBtn.addEventListener('click', () => {
+                getStory(apiUrls.prophets, prophetStoryEl, 'prophets');
+            });
+            
+            getRighteousBtn.addEventListener('click', () => {
+                getStory(apiUrls.righteous, righteousStoryEl, 'righteous');
+            });
+            
+            // معالجات الأحداث لأزرار "عرض المزيد"
+            showMoreProphetBtn.addEventListener('click', () => {
+                prophetStoryEl.classList.toggle('collapsed');
+                showMoreProphetBtn.textContent = prophetStoryEl.classList.contains('collapsed') ? 'عرض المزيد' : 'عرض أقل';
+            });
+            
+            showMoreRighteousBtn.addEventListener('click', () => {
+                righteousStoryEl.classList.toggle('collapsed');
+                showMoreRighteousBtn.textContent = righteousStoryEl.classList.contains('collapsed') ? 'عرض المزيد' : 'عرض أقل';
+            });
+            
+            // جلب قصص عشوائية أولية عند التحميل
+            getStory(apiUrls.prophets, prophetStoryEl, 'prophets');
+            getStory(apiUrls.righteous, righteousStoryEl, 'righteous');
+        });
+    </script>
+</body>
+</html>
